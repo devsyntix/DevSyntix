@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Menu, X, ArrowUpRight, Sparkles } from "lucide-react";
+import { Menu, X, ArrowUpRight } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
 
 const navLinks = [
@@ -129,7 +129,6 @@ export default function Navbar() {
               onClick={(e) => handleNavClick(e, "#contact")}
               className="apple-intelligence-glow ios-btn group relative inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold tracking-tight text-white rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_20px_rgba(41,216,255,0.25)] hover:bg-white/[0.14]"
             >
-              <Sparkles className="w-3.5 h-3.5 text-[#29d8ff] transition-transform duration-300 group-hover:rotate-12" />
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
             </a>
@@ -207,7 +206,6 @@ export default function Navbar() {
               onClick={(e) => handleNavClick(e, "#contact")}
               className="apple-intelligence-glow ios-btn flex items-center justify-center gap-2 w-full py-3.5 px-5 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-[#0071e3] to-[#af52de] shadow-lg shadow-blue-500/25"
             >
-              <Sparkles className="w-4 h-4 text-[#29d8ff]" />
               <span>Let&apos;s Talk</span>
             </a>
           </div>

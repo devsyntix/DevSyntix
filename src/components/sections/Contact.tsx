@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, type FormEvent, type ChangeEvent } from "react";
-import { Mail, Phone, Send, CheckCircle2, Sparkles } from "lucide-react";
+import { Mail, Phone, Send, CheckCircle2 } from "lucide-react";
 import confetti from "canvas-confetti";
 import {
   InstagramIcon,
@@ -365,7 +365,6 @@ export default function Contact() {
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-3.5 h-3.5 text-[#29d8ff]" />
                         <span>Send Message</span>
                         <Send className="w-3.5 h-3.5 ml-1" />
                       </>
