@@ -186,6 +186,15 @@ export const siteConfig = {
       category: "Luxury Real Estate Platform",
       link: "https://the-grand-estate.vercel.app/#home",
     },
+    {
+      title: "Resume-X — AI ATS Resume Builder & Job Tracker",
+      description:
+        "An AI-powered ATS resume optimization platform and job application tracker engineered by DevSyntix. Features strict factual guardrails, 9-dimension ATS compatibility scoring with live before/after diffs, Kanban pipeline tracking, and 100% selectable A4 PDF & DOCX export.",
+      image: "/projects/resumex.png",
+      tags: ["React", "TypeScript", "AI ATS Rubric", "PDF & DOCX Export", "Cloudflare"],
+      category: "AI ATS & Job Tracker SaaS",
+      link: "https://resumehelpx.online",
+    },
   ],
 
   faqs: [

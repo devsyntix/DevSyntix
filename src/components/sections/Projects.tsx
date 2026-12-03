@@ -11,6 +11,9 @@ interface Project {
   technologies: string[];
   gradientStyle: string;
   link: string;
+  displayUrl: string;
+  previewTitle: string;
+  previewMeta: string;
   image: string;
 }
 
@@ -23,7 +26,23 @@ const projects: Project[] = [
     technologies: ["React", "Tailwind CSS", "Vite", "Luxury Real Estate", "Vercel"],
     gradientStyle: "from-[#0b2b20] via-[#0071e3] to-[#29d8ff]",
     link: "https://the-grand-estate.vercel.app/#home",
+    displayUrl: "the-grand-estate.vercel.app",
+    previewTitle: "Premium Villa Showcase",
+    previewMeta: "Bangalore",
     image: "/projects/grand-estate.jpg",
+  },
+  {
+    title: "Resume-X",
+    category: "AI ATS & Job Tracker SaaS",
+    description:
+      "An AI-powered ATS resume optimization platform and job application tracker engineered by DevSyntix. Features strict factual guardrails, 9-dimension ATS compatibility scoring with live before/after diffs, Kanban pipeline tracking, and 100% selectable A4 PDF & DOCX export.",
+    technologies: ["React", "TypeScript", "AI ATS Rubric", "PDF & DOCX Export", "Cloudflare"],
+    gradientStyle: "from-[#1e1b4b] via-[#4f46e5] to-[#29d8ff]",
+    link: "https://resumehelpx.online",
+    displayUrl: "resumehelpx.online",
+    previewTitle: "AI ATS Builder & Tracker",
+    previewMeta: "SaaS Platform",
+    image: "/projects/resumex.png",
   },
 ];
 
@@ -96,12 +115,12 @@ export default function Projects() {
                     <span className="w-2 h-2 rounded-full bg-[#ffd60a]" />
                     <span className="w-2 h-2 rounded-full bg-[#30d158]" />
                     <span className="text-[10px] sm:text-[11px] font-mono text-white/90 ml-1 truncate">
-                      the-grand-estate.vercel.app
+                      {project.displayUrl}
                     </span>
                   </div>
                   <div className="flex items-center justify-between text-[10px] sm:text-[11px] text-[#29d8ff] font-medium pt-0.5 sm:pt-1">
-                    <span>Premium Villa Showcase</span>
-                    <span className="text-white/60">Bangalore</span>
+                    <span>{project.previewTitle}</span>
+                    <span className="text-white/60">{project.previewMeta}</span>
                   </div>
                 </div>
               </div>
