@@ -1,8 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import BrandLogo from "@/components/ui/BrandLogo";
+import {
+  getDocumentTop,
+  subscribeLayoutResize,
+  subscribeScroll,
+} from "@/lib/scroll";
 
 const navLinks = [
   { label: "Home", href: "#home" },
@@ -14,40 +19,87 @@ const navLinks = [
   { label: "Contact", href: "#contact" },
 ];
 
+const SECTION_IDS = [
+  "home",
+  "about",
+  "services",
+  "technologies",
+  "projects",
+  "faq",
+  "contact",
+] as const;
+
+interface SectionOffset {
+  id: string;
+  top: number;
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [scrollDirection, setScrollDirection] = useState<"up" | "down">("up");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
 
+  const scrolledRef = useRef(false);
+  const directionRef = useRef<"up" | "down">("up");
+  const activeSectionRef = useRef("home");
+  const sectionOffsetsRef = useRef<SectionOffset[]>([]);
+
   useEffect(() => {
     let lastScrollY = window.scrollY;
 
-    const handleScroll = () => {
-      const currentY = window.scrollY;
-      setScrolled(currentY > 25);
-
-      if (Math.abs(currentY - lastScrollY) > 6) {
-        setScrollDirection(currentY > lastScrollY && currentY > 90 ? "down" : "up");
-        lastScrollY = currentY;
-      }
-
-      const sections = ["home", "about", "services", "technologies", "projects", "faq", "contact"];
-      let current = "home";
-      for (const sectionId of sections) {
-        const element = document.getElementById(sectionId);
+    const refreshSectionOffsets = () => {
+      const offsets: SectionOffset[] = [];
+      for (const id of SECTION_IDS) {
+        const element = document.getElementById(id);
         if (element) {
-          const rect = element.getBoundingClientRect();
-          if (rect.top <= 160) {
-            current = sectionId;
-          }
+          offsets.push({ id, top: getDocumentTop(element) });
         }
       }
-      setActiveSection(current);
+      sectionOffsetsRef.current = offsets;
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    refreshSectionOffsets();
+
+    const unsubResize = subscribeLayoutResize(() => {
+      refreshSectionOffsets();
+    });
+
+    const unsubScroll = subscribeScroll(({ scrollY }) => {
+      const nextScrolled = scrollY > 25;
+      if (nextScrolled !== scrolledRef.current) {
+        scrolledRef.current = nextScrolled;
+        setScrolled(nextScrolled);
+      }
+
+      if (Math.abs(scrollY - lastScrollY) > 6) {
+        const nextDirection: "up" | "down" =
+          scrollY > lastScrollY && scrollY > 90 ? "down" : "up";
+        if (nextDirection !== directionRef.current) {
+          directionRef.current = nextDirection;
+          setScrollDirection(nextDirection);
+        }
+        lastScrollY = scrollY;
+      }
+
+      let current = "home";
+      const offsets = sectionOffsetsRef.current;
+      for (let i = 0; i < offsets.length; i++) {
+        if (offsets[i].top - scrollY <= 160) {
+          current = offsets[i].id;
+        }
+      }
+
+      if (current !== activeSectionRef.current) {
+        activeSectionRef.current = current;
+        setActiveSection(current);
+      }
+    });
+
+    return () => {
+      unsubResize();
+      unsubScroll();
+    };
   }, []);
 
   const handleNavClick = useCallback(
@@ -78,17 +130,17 @@ export default function Navbar() {
     <>
       {/* ── iOS 27 Floating Dynamic Island Bar with Scroll-Direction Physics ── */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pt-4 pointer-events-none transition-all duration-300 ease-out ${
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pt-4 pointer-events-none transition-[transform,opacity] duration-300 ease-out ${
           scrollDirection === "down" && !mobileMenuOpen
-            ? "-translate-y-2 opacity-95 scale-[0.99]"
-            : "translate-y-0 opacity-100 scale-100"
+            ? "-translate-y-2 opacity-95"
+            : "translate-y-0 opacity-100"
         }`}
       >
         <nav
-          className={`pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full transition-all duration-500 max-w-5xl w-full ${
+          className={`pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-4 py-2.5 sm:px-6 sm:py-3 rounded-full transition-[background-color,border-color,box-shadow] duration-300 max-w-5xl w-full ${
             scrolled
               ? "ios-island shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1.5px_rgba(255,255,255,0.3)] border border-white/20"
-              : "bg-white/[0.04] backdrop-blur-2xl border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)]"
+              : "bg-black/45 backdrop-blur-md border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)]"
           }`}
         >
           {/* DevSyntix Brand Mark */}
@@ -97,7 +149,7 @@ export default function Navbar() {
             onClick={(e) => handleNavClick(e, "#home")}
             className="flex items-center gap-2 group transition-opacity hover:opacity-90 active:scale-95 duration-200"
           >
-            <BrandLogo size="sm" />
+            <BrandLogo size="sm" preload />
           </a>
 
           {/* iOS 27 Segmented Navigation Links (Desktop) */}
@@ -110,7 +162,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`relative px-4 py-1.5 text-[13px] font-medium tracking-tight rounded-full transition-all duration-300 ${
+                  className={`relative px-4 py-1.5 text-[13px] font-medium tracking-tight rounded-full transition-[color,background-color,box-shadow] duration-200 ${
                     isActive
                       ? "text-white bg-white/[0.14] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_2px_8px_rgba(0,0,0,0.4)] font-semibold"
                       : "text-white/60 hover:text-white hover:bg-white/[0.06]"
@@ -127,7 +179,7 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, "#contact")}
-              className="apple-intelligence-glow ios-btn group relative inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold tracking-tight text-white rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_20px_rgba(41,216,255,0.25)] hover:bg-white/[0.14]"
+              className="apple-intelligence-glow ios-btn group relative inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold tracking-tight text-white rounded-full bg-white/[0.08] border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_20px_rgba(41,216,255,0.25)] hover:bg-white/[0.14]"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight className="w-3.5 h-3.5 text-white/60 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
@@ -151,19 +203,21 @@ export default function Navbar() {
 
       {/* ── iOS 27 VisionOS / Control Center Sheet (Mobile) ── */}
       <div
-        className={`fixed inset-0 z-40 md:hidden transition-all duration-400 ${
+        className={`fixed inset-0 z-40 md:hidden transition-opacity duration-300 ${
           mobileMenuOpen
-            ? "opacity-100 pointer-events-auto"
-            : "opacity-0 pointer-events-none"
+            ? "opacity-100 pointer-events-auto visible"
+            : "opacity-0 pointer-events-none invisible"
         }`}
       >
         <div
-          className="absolute inset-0 bg-black/75 backdrop-blur-3xl transition-opacity"
+          className={`absolute inset-0 bg-black/75 transition-opacity ${
+            mobileMenuOpen ? "backdrop-blur-xl" : ""
+          }`}
           onClick={() => setMobileMenuOpen(false)}
         />
 
         <div
-          className={`absolute top-20 inset-x-4 max-w-sm mx-auto p-6 rounded-[32px] ios-glass border border-white/20 shadow-[0_30px_70px_rgba(0,0,0,0.9),inset_0_1px_2px_rgba(255,255,255,0.3)] transition-all duration-400 ease-out ${
+          className={`absolute top-20 inset-x-4 max-w-sm mx-auto p-6 rounded-[32px] ios-glass border border-white/20 shadow-[0_30px_70px_rgba(0,0,0,0.9),inset_0_1px_2px_rgba(255,255,255,0.3)] transition-transform duration-300 ease-out ${
             mobileMenuOpen ? "scale-100 translate-y-0" : "scale-95 -translate-y-4"
           }`}
         >
@@ -188,7 +242,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`px-4 py-3 rounded-2xl text-base font-semibold tracking-tight transition-all ${
+                  className={`px-4 py-3 rounded-2xl text-base font-semibold tracking-tight transition-colors ${
                     isActive
                       ? "bg-white/[0.12] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] border border-white/15"
                       : "text-white/70 hover:text-white hover:bg-white/[0.05]"

@@ -7,9 +7,5 @@ interface SmoothScrollProps {
 }
 
 export default function SmoothScroll({ children }: SmoothScrollProps) {
-  return (
-    <div className="smooth-scroll-wrapper" style={{ scrollBehavior: "smooth" }}>
-      {children}
-    </div>
-  );
+  return <div className="smooth-scroll-wrapper">{children}</div>;
 }

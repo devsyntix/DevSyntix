@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { m } from "motion/react";
 import { siteConfig } from "@/config/site";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { SCROLL_VIEWPORT, getRevealTransition } from "@/lib/motion";
 
 export default function Services() {
   return (
@@ -10,13 +12,13 @@ export default function Services() {
       {/* Ambient background glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[350px] sm:h-[650px] w-[350px] sm:w-[650px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#0071e3]/10 via-[#af52de]/10 to-transparent blur-[100px] sm:blur-[160px] ambient-float"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[380px] sm:h-[680px] w-[380px] sm:w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full ambient-glow-blend"
       />
 
       <div className="mx-auto max-w-7xl">
         <SectionHeading
           tag="Engineering Capabilities"
-          title="Custom Software &amp; SaaS Solutions."
+          title="Custom Software & SaaS Solutions."
           subtitle="Comprehensive software development, web application engineering, SaaS platform architecture, and AI automation tailored to your business needs."
         />
 
@@ -26,30 +28,36 @@ export default function Services() {
             const Icon = service.icon;
 
             return (
-              <div
-                key={index}
-                className="ios-glass-card relative flex flex-col p-3.5 sm:p-6 lg:p-7 rounded-xl sm:rounded-[28px] overflow-hidden group cursor-pointer"
+              <m.div
+                key={service.title}
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={getRevealTransition((index % 4) * 0.07, 0.55)}
+                className="h-full"
               >
-                {/* Specular top corner highlight */}
-                <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+                <div className="ios-glass-card h-full relative flex flex-col p-3.5 sm:p-6 lg:p-7 rounded-xl sm:rounded-[28px] overflow-hidden group cursor-pointer">
+                  {/* Specular top corner highlight */}
+                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
 
-                {/* Icon capsule */}
-                <div className="mb-2 sm:mb-4">
-                  <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-lg sm:rounded-2xl bg-white/[0.08] border border-white/15 text-[#29d8ff] shadow-inner group-hover:scale-105 transition-transform duration-300">
-                    <Icon className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                  {/* Icon capsule */}
+                  <div className="mb-2 sm:mb-4">
+                    <div className="flex h-8 w-8 sm:h-12 sm:w-12 items-center justify-center rounded-lg sm:rounded-2xl bg-white/[0.08] border border-white/15 text-[#29d8ff] shadow-inner group-hover:scale-105 transition-transform duration-300">
+                      <Icon className="h-4 w-4 sm:h-6 sm:w-6" strokeWidth={1.75} />
+                    </div>
                   </div>
+
+                  {/* Service Title */}
+                  <h3 className="text-xs sm:text-base lg:text-lg font-semibold tracking-tight text-white mb-1 sm:mb-2 group-hover:text-[#29d8ff] transition-colors leading-snug">
+                    {service.title}
+                  </h3>
+
+                  {/* Service Description */}
+                  <p className="text-[10px] sm:text-sm leading-tight sm:leading-relaxed text-[#86868b] line-clamp-2 sm:line-clamp-none">
+                    {service.description}
+                  </p>
                 </div>
-
-                {/* Service Title */}
-                <h3 className="text-xs sm:text-base lg:text-lg font-semibold tracking-tight text-white mb-1 sm:mb-2 group-hover:text-[#29d8ff] transition-colors leading-snug">
-                  {service.title}
-                </h3>
-
-                {/* Service Description */}
-                <p className="text-[10px] sm:text-sm leading-tight sm:leading-relaxed text-[#86868b] line-clamp-2 sm:line-clamp-none">
-                  {service.description}
-                </p>
-              </div>
+              </m.div>
             );
           })}
         </div>

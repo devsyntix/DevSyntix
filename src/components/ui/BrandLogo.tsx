@@ -5,12 +5,14 @@ interface BrandLogoProps {
   className?: string;
   size?: "sm" | "md" | "lg" | "xl";
   showWordmark?: boolean;
+  preload?: boolean;
 }
 
 export default function BrandLogo({
   className = "",
   size = "md",
   showWordmark = true,
+  preload = false,
 }: BrandLogoProps) {
   const iconDimensions = {
     sm: { width: 26, height: 26, wordmarkHeight: 14 },
@@ -28,7 +30,7 @@ export default function BrandLogo({
         height={iconDimensions.height * 2}
         style={{ width: `${iconDimensions.width}px`, height: `${iconDimensions.height}px` }}
         className="object-contain transition-transform duration-300 group-hover:scale-105"
-        priority
+        preload={preload}
       />
 
       {/* Official DEVSYNTIX 3D Wordmark with Electric Blue Accent */}
@@ -41,7 +43,7 @@ export default function BrandLogo({
             height={101}
             style={{ height: `${iconDimensions.wordmarkHeight}px`, width: "auto" }}
             className="object-contain transition-transform duration-200 group-hover:brightness-110"
-            priority
+            preload={preload}
           />
         </div>
       )}

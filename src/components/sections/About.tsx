@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { m } from "motion/react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { SCROLL_VIEWPORT, getRevealTransition } from "@/lib/motion";
 
 interface Stat {
   value: string;
@@ -71,27 +73,43 @@ function useCountUp(end: number, duration = 1800, trigger = false): number {
   return count;
 }
 
-function AppleStatCard({ stat, inView }: { stat: Stat; inView: boolean }) {
+function AppleStatCard({
+  stat,
+  inView,
+  index,
+}: {
+  stat: Stat;
+  inView: boolean;
+  index: number;
+}) {
   const count = useCountUp(stat.numericEnd, 1800, inView);
 
   return (
-    <div className="ios-glass-card p-3 sm:p-6 lg:p-8 rounded-xl sm:rounded-[28px] relative overflow-hidden group">
-      {/* Specular top corner highlight */}
-      <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
-      
-      <div className="flex flex-col gap-0.5 sm:gap-2">
-        <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white flex items-baseline">
-          <span>{inView ? count : 0}</span>
-          <span className="text-[#29d8ff] text-lg sm:text-3xl ml-0.5">{stat.suffix}</span>
+    <m.div
+      initial={{ opacity: 0, y: 28, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={SCROLL_VIEWPORT}
+      transition={getRevealTransition(index * 0.08, 0.55)}
+      className="h-full"
+    >
+      <div className="ios-glass-card h-full p-3 sm:p-6 lg:p-8 rounded-xl sm:rounded-[28px] relative overflow-hidden group">
+        {/* Specular top corner highlight */}
+        <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+
+        <div className="flex flex-col gap-0.5 sm:gap-2">
+          <div className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white flex items-baseline">
+            <span>{inView ? count : 0}</span>
+            <span className="text-[#29d8ff] text-lg sm:text-3xl ml-0.5">{stat.suffix}</span>
+          </div>
+          <h3 className="text-xs sm:text-base font-semibold tracking-tight text-white/90 mt-0.5 sm:mt-2 leading-snug">
+            {stat.label}
+          </h3>
+          <p className="text-[10px] sm:text-xs text-[#86868b] leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none">
+            {stat.sublabel}
+          </p>
         </div>
-        <h3 className="text-xs sm:text-base font-semibold tracking-tight text-white/90 mt-0.5 sm:mt-2 leading-snug">
-          {stat.label}
-        </h3>
-        <p className="text-[10px] sm:text-xs text-[#86868b] leading-tight sm:leading-relaxed line-clamp-1 sm:line-clamp-none">
-          {stat.sublabel}
-        </p>
       </div>
-    </div>
+    </m.div>
   );
 }
 
@@ -126,7 +144,7 @@ export default function About() {
       {/* Ambient background glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 h-[300px] sm:h-[500px] w-[300px] sm:w-[500px] rounded-full bg-[#af52de]/10 blur-[90px] sm:blur-[150px] ambient-float"
+        className="pointer-events-none absolute left-1/2 top-10 -translate-x-1/2 h-[320px] sm:h-[520px] w-[320px] sm:w-[520px] rounded-full ambient-glow-purple"
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
@@ -139,8 +157,13 @@ export default function About() {
 
         {/* 2x2 Grid on Mobile for extreme compact height */}
         <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 lg:gap-6 mt-6 sm:mt-12 lg:mt-16">
-          {stats.map((stat) => (
-            <AppleStatCard key={stat.label} stat={stat} inView={inView} />
+          {stats.map((stat, index) => (
+            <AppleStatCard
+              key={stat.label}
+              stat={stat}
+              inView={inView}
+              index={index}
+            />
           ))}
         </div>
       </div>

@@ -1,4 +1,7 @@
+"use client";
+
 import React from "react";
+import { m } from "motion/react";
 import BrandLogo from "@/components/ui/BrandLogo";
 import {
   InstagramIcon,
@@ -9,6 +12,7 @@ import {
   WhatsAppIcon,
 } from "@/components/ui/SocialIcons";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
+import { SCROLL_VIEWPORT_TIGHT, getRevealTransition } from "@/lib/motion";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
@@ -73,11 +77,17 @@ export default function Footer() {
     <footer className="relative bg-black border-t border-white/[0.08] overflow-hidden text-[#86868b]">
       {/* Subtle Apple ambient glow */}
       <div
-        className="pointer-events-none absolute -top-40 left-1/3 h-72 w-72 rounded-full bg-[#0071e3]/10 blur-[140px]"
+        className="pointer-events-none absolute -top-40 left-1/3 h-72 w-72 rounded-full ambient-glow-blue"
         aria-hidden="true"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-20 pb-8 sm:pb-12 relative z-10">
+      <m.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={SCROLL_VIEWPORT_TIGHT}
+        transition={getRevealTransition(0.05, 0.55)}
+        className="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-20 pb-8 sm:pb-12 relative z-10"
+      >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8 pb-10 sm:pb-16 border-b border-white/[0.08]">
           {/* Brand Info (5 cols) */}
           <div className="lg:col-span-5 space-y-4 sm:space-y-6">
@@ -214,7 +224,7 @@ export default function Footer() {
             </span>
           </div>
         </div>
-      </div>
+      </m.div>
     </footer>
   );
 }

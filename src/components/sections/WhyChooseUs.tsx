@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { m } from "motion/react";
 import { siteConfig } from "@/config/site";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { SCROLL_VIEWPORT, getRevealTransition } from "@/lib/motion";
 
 const counterStats = [
   { label: "Uptime SLA", value: "99.99%" },
@@ -17,11 +19,11 @@ export default function WhyChooseUs() {
       {/* Background radial aura */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-40 top-20 -z-10 h-[300px] sm:h-[500px] w-[300px] sm:w-[500px] rounded-full bg-[#af52de]/10 blur-[90px] sm:blur-[150px] ambient-float"
+        className="pointer-events-none absolute -left-40 top-20 -z-10 h-[320px] sm:h-[520px] w-[320px] sm:w-[520px] rounded-full ambient-glow-purple"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-40 bottom-20 -z-10 h-[300px] sm:h-[500px] w-[300px] sm:w-[500px] rounded-full bg-[#0071e3]/10 blur-[90px] sm:blur-[150px] ambient-float"
+        className="pointer-events-none absolute -right-40 bottom-20 -z-10 h-[320px] sm:h-[520px] w-[320px] sm:w-[520px] rounded-full ambient-glow-blue"
       />
 
       <div className="mx-auto max-w-7xl">
@@ -38,41 +40,53 @@ export default function WhyChooseUs() {
             const number = String(index + 1).padStart(2, "0");
 
             return (
-              <div
-                key={index}
-                className="ios-glass-card relative flex flex-col p-3.5 sm:p-6 lg:p-8 rounded-xl sm:rounded-[28px] overflow-hidden group"
+              <m.div
+                key={item.title}
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={SCROLL_VIEWPORT}
+                transition={getRevealTransition((index % 3) * 0.08, 0.55)}
+                className="h-full"
               >
-                {/* Top specular highlight */}
-                <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                <div className="ios-glass-card h-full relative flex flex-col p-3.5 sm:p-6 lg:p-8 rounded-xl sm:rounded-[28px] overflow-hidden group">
+                  {/* Top specular highlight */}
+                  <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-                <div>
-                  {/* Number & Icon Header */}
-                  <div className="flex items-center justify-between mb-2 sm:mb-5">
-                    <span className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-[#86868b] bg-white/[0.05] px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border border-white/10">
-                      {number}
-                    </span>
-                    <div className="flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-lg sm:rounded-2xl bg-white/[0.06] border border-white/15 text-[#af52de] shadow-inner group-hover:scale-105 transition-transform">
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.75} />
+                  <div>
+                    {/* Number & Icon Header */}
+                    <div className="flex items-center justify-between mb-2 sm:mb-5">
+                      <span className="text-[10px] sm:text-xs font-mono font-bold tracking-widest text-[#86868b] bg-white/[0.05] px-2 py-0.5 sm:px-3 sm:py-1 rounded-full border border-white/10">
+                        {number}
+                      </span>
+                      <div className="flex h-8 w-8 sm:h-11 sm:w-11 items-center justify-center rounded-lg sm:rounded-2xl bg-white/[0.06] border border-white/15 text-[#af52de] shadow-inner group-hover:scale-105 transition-transform">
+                        <Icon className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={1.75} />
+                      </div>
                     </div>
+
+                    {/* Title */}
+                    <h3 className="text-xs sm:text-lg lg:text-xl font-semibold tracking-tight text-white mb-1 sm:mb-2 leading-snug">
+                      {item.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-[10px] sm:text-sm leading-tight sm:leading-relaxed text-[#86868b] line-clamp-2 sm:line-clamp-none">
+                      {item.description}
+                    </p>
                   </div>
-
-                  {/* Title */}
-                  <h3 className="text-xs sm:text-lg lg:text-xl font-semibold tracking-tight text-white mb-1 sm:mb-2 leading-snug">
-                    {item.title}
-                  </h3>
-
-                  {/* Description */}
-                  <p className="text-[10px] sm:text-sm leading-tight sm:leading-relaxed text-[#86868b] line-clamp-2 sm:line-clamp-none">
-                    {item.description}
-                  </p>
                 </div>
-              </div>
+              </m.div>
             );
           })}
         </div>
 
         {/* Apple iOS 27 Control Center Widget Metrics Bar */}
-        <div className="mt-6 sm:mt-16 p-1.5 sm:p-2 rounded-2xl sm:rounded-[32px] ios-glass border border-white/15">
+        <m.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SCROLL_VIEWPORT}
+          transition={getRevealTransition(0.1, 0.55)}
+          className="mt-6 sm:mt-16 p-1.5 sm:p-2 rounded-2xl sm:rounded-[32px] ios-glass border border-white/15"
+        >
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2">
             {counterStats.map((stat, index) => (
               <div
@@ -88,7 +102,7 @@ export default function WhyChooseUs() {
               </div>
             ))}
           </div>
-        </div>
+        </m.div>
       </div>
     </section>
   );

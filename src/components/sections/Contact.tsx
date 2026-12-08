@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, type FormEvent, type ChangeEvent } from "react";
+import { m } from "motion/react";
 import { Mail, Phone, Send, CheckCircle2 } from "lucide-react";
 import confetti from "canvas-confetti";
 import {
@@ -13,6 +14,7 @@ import {
 } from "@/components/ui/SocialIcons";
 import { siteConfig } from "@/config/site";
 import SectionHeading from "@/components/ui/SectionHeading";
+import { SCROLL_VIEWPORT_TIGHT, getRevealTransition } from "@/lib/motion";
 
 interface FormData {
   fullName: string;
@@ -77,9 +79,17 @@ export default function Contact() {
       });
 
       const text = await res.text();
-      let data: any = null;
+      let data: {
+        success?: boolean;
+        deliveredTo?: string;
+        error?: string;
+      } | null = null;
       try {
-        data = JSON.parse(text);
+        data = JSON.parse(text) as {
+          success?: boolean;
+          deliveredTo?: string;
+          error?: string;
+        };
       } catch {
         // Not JSON
       }
@@ -105,11 +115,13 @@ export default function Contact() {
       } catch {
         // Ignore if confetti blocked
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error("Submission error:", err);
-      setSubmitError(
-        err?.message || "There was an issue sending your message. Please try again."
-      );
+      const message =
+        err instanceof Error
+          ? err.message
+          : "There was an issue sending your message. Please try again.";
+      setSubmitError(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -153,7 +165,7 @@ export default function Contact() {
   ];
 
   const inputClasses =
-    "w-full px-3.5 sm:px-4 py-2.5 sm:py-3.5 bg-white/[0.04] border border-white/12 rounded-xl sm:rounded-2xl text-white placeholder:text-[#86868b] text-xs sm:text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#29d8ff]/40 focus:border-[#29d8ff]/50 focus:bg-white/[0.07] tracking-tight";
+    "w-full px-3.5 sm:px-4 py-2.5 sm:py-3.5 bg-white/[0.04] border border-white/12 rounded-xl sm:rounded-2xl text-white placeholder:text-[#86868b] text-xs sm:text-sm transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#29d8ff]/40 focus:border-[#29d8ff]/50 focus:bg-white/[0.07] tracking-tight";
 
   return (
     <section
@@ -162,12 +174,11 @@ export default function Contact() {
     >
       {/* Background ambient lighting */}
       <div
-        className="pointer-events-none absolute -top-40 right-10 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-[#0071e3]/10 rounded-full blur-[90px] sm:blur-[160px] ambient-float"
+        className="pointer-events-none absolute -top-40 right-10 w-[320px] sm:w-[620px] h-[320px] sm:h-[620px] rounded-full ambient-glow-blue"
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute -bottom-40 left-10 w-[300px] sm:w-[550px] h-[300px] sm:h-[550px] bg-[#af52de]/10 rounded-full blur-[90px] sm:blur-[160px] ambient-float"
-        style={{ animationDelay: "3.5s" }}
+        className="pointer-events-none absolute -bottom-40 left-10 w-[320px] sm:w-[560px] h-[320px] sm:h-[560px] rounded-full ambient-glow-purple"
         aria-hidden="true"
       />
 
@@ -181,7 +192,13 @@ export default function Contact() {
         {/* Two-Column iOS 27 Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start mt-6 sm:mt-12 lg:mt-16">
           {/* Form Card (7 cols) */}
-          <div className="lg:col-span-7">
+          <m.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={SCROLL_VIEWPORT_TIGHT}
+            transition={getRevealTransition(0.05, 0.58)}
+            className="lg:col-span-7"
+          >
             <div className="ios-glass p-4 sm:p-8 lg:p-10 rounded-2xl sm:rounded-[32px] relative overflow-hidden shadow-[0_30px_70px_rgba(0,0,0,0.85),inset_0_1px_1.5px_rgba(255,255,255,0.25)] border border-white/15">
               {/* Specular highlight */}
               <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent" />
@@ -373,51 +390,71 @@ export default function Contact() {
                 </form>
               )}
             </div>
-          </div>
+          </m.div>
 
           {/* Direct Details & Social Links (5 cols) */}
           <div className="lg:col-span-5 space-y-3 sm:space-y-6">
             <div className="space-y-2.5 sm:space-y-4">
-              <a
-                href={`mailto:${siteConfig.contact.email}`}
-                className="ios-glass-card group flex items-start gap-3 sm:gap-4 p-3.5 sm:p-6 rounded-xl sm:rounded-[28px]"
+              <m.div
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SCROLL_VIEWPORT_TIGHT}
+                transition={getRevealTransition(0.1, 0.55)}
               >
-                <div className="flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center text-[#29d8ff] group-hover:scale-105 transition-transform">
-                  <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div>
-                  <span className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-[#86868b] block">
-                    Direct Email
-                  </span>
-                  <p className="text-xs sm:text-base font-semibold tracking-tight text-white group-hover:text-[#29d8ff] transition-colors mt-0.5">
-                    {siteConfig.contact.email}
-                  </p>
-                </div>
-              </a>
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="ios-glass-card group flex items-start gap-3 sm:gap-4 p-3.5 sm:p-6 rounded-xl sm:rounded-[28px]"
+                >
+                  <div className="flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center text-[#29d8ff] group-hover:scale-105 transition-transform">
+                    <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-[#86868b] block">
+                      Direct Email
+                    </span>
+                    <p className="text-xs sm:text-base font-semibold tracking-tight text-white group-hover:text-[#29d8ff] transition-colors mt-0.5">
+                      {siteConfig.contact.email}
+                    </p>
+                  </div>
+                </a>
+              </m.div>
 
-              <a
-                href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, "")}`}
-                className="ios-glass-card group flex items-start gap-3 sm:gap-4 p-3.5 sm:p-6 rounded-xl sm:rounded-[28px]"
+              <m.div
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={SCROLL_VIEWPORT_TIGHT}
+                transition={getRevealTransition(0.17, 0.55)}
               >
-                <div className="flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center text-[#0071e3] group-hover:scale-105 transition-transform">
-                  <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div>
-                  <span className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-[#86868b] block">
-                    Phone Consultation
-                  </span>
-                  <p className="text-xs sm:text-base font-semibold tracking-tight text-white group-hover:text-[#29d8ff] transition-colors mt-0.5">
-                    {siteConfig.contact.phone}
-                  </p>
-                  <p className="text-[10px] sm:text-xs text-[#86868b] mt-0.5">
-                    Mon - Sat &bull; Available on Call & WhatsApp
-                  </p>
-                </div>
-              </a>
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/[^0-9+]/g, "")}`}
+                  className="ios-glass-card group flex items-start gap-3 sm:gap-4 p-3.5 sm:p-6 rounded-xl sm:rounded-[28px]"
+                >
+                  <div className="flex-shrink-0 w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/[0.08] border border-white/15 flex items-center justify-center text-[#0071e3] group-hover:scale-105 transition-transform">
+                    <Phone className="w-4 h-4 sm:w-5 sm:h-5" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-[#86868b] block">
+                      Phone Consultation
+                    </span>
+                    <p className="text-xs sm:text-base font-semibold tracking-tight text-white group-hover:text-[#29d8ff] transition-colors mt-0.5">
+                      {siteConfig.contact.phone}
+                    </p>
+                    <p className="text-[10px] sm:text-xs text-[#86868b] mt-0.5">
+                      Mon - Sat &bull; Available on Call & WhatsApp
+                    </p>
+                  </div>
+                </a>
+              </m.div>
             </div>
 
             {/* Social Channels Widget */}
-            <div className="ios-glass p-3.5 sm:p-6 rounded-xl sm:rounded-[28px] border border-white/15">
+            <m.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={SCROLL_VIEWPORT_TIGHT}
+              transition={getRevealTransition(0.24, 0.55)}
+              className="ios-glass p-3.5 sm:p-6 rounded-xl sm:rounded-[28px] border border-white/15"
+            >
               <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#86868b] block mb-2 sm:mb-4">
                 Official Channels
               </span>
@@ -440,7 +477,7 @@ export default function Contact() {
                   );
                 })}
               </div>
-            </div>
+            </m.div>
           </div>
         </div>
       </div>

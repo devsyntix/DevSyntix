@@ -3,8 +3,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
-import CustomCursor from "@/components/ui/CustomCursor";
 import SmoothScroll from "@/components/ui/SmoothScroll";
+import MotionProvider from "@/components/ui/MotionProvider";
 import JsonLd from "@/components/seo/JsonLd";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import ScrollControls from "@/components/ui/ScrollControls";
@@ -137,16 +137,17 @@ export default function RootLayout({
       }}
     >
       <body className="min-h-screen bg-black text-[#f5f5f7] antialiased select-none flex flex-col font-sans">
-        <ScrollProgress />
-        <JsonLd />
-        <CustomCursor />
-        <SmoothScroll>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </SmoothScroll>
-        <ScrollControls />
-        <FloatingWhatsApp />
+        <MotionProvider>
+          <ScrollProgress />
+          <JsonLd />
+          <SmoothScroll>
+            <Navbar />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </SmoothScroll>
+          <ScrollControls />
+          <FloatingWhatsApp />
+        </MotionProvider>
       </body>
     </html>
   );

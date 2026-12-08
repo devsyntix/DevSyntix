@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 export default function HeroCanvas3D() {
@@ -21,9 +21,14 @@ export default function HeroCanvas3D() {
       return;
     }
 
-    let animationFrameId: number;
-    let width = container.clientWidth;
-    let height = container.clientHeight;
+    let animationFrameId: number | null = null;
+    let width = container.clientWidth || window.innerWidth;
+    let height = container.clientHeight || window.innerHeight;
+    let isInViewport = true;
+    let isPageVisible = document.visibilityState === "visible";
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     // Scene, Camera, Renderer
     const scene = new THREE.Scene();
@@ -36,7 +41,7 @@ export default function HeroCanvas3D() {
       powerPreference: "high-performance",
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.25;
     container.appendChild(renderer.domElement);
@@ -59,7 +64,7 @@ export default function HeroCanvas3D() {
 
     // 1. Photorealistic Earth Sphere
     const earthRadius = 1.62;
-    const earthGeometry = new THREE.SphereGeometry(earthRadius, 64, 64);
+    const earthGeometry = new THREE.SphereGeometry(earthRadius, 48, 48);
     const earthMaterial = new THREE.MeshStandardMaterial({
       map: earthDayMap,
       normalMap: earthNormalMap,
@@ -72,7 +77,7 @@ export default function HeroCanvas3D() {
     earthAxialGroup.add(earthMesh);
 
     // 2. Realistic Dynamic Cloud Layer
-    const cloudGeometry = new THREE.SphereGeometry(earthRadius + 0.025, 64, 64);
+    const cloudGeometry = new THREE.SphereGeometry(earthRadius + 0.025, 48, 48);
     const cloudMaterial = new THREE.MeshStandardMaterial({
       map: earthCloudMap,
       transparent: true,
@@ -84,7 +89,7 @@ export default function HeroCanvas3D() {
     earthAxialGroup.add(cloudMesh);
 
     // 3. Atmospheric Ozone Rim Glow (Custom Fresnel Shader)
-    const atmosphereGeometry = new THREE.SphereGeometry(earthRadius + 0.12, 48, 48);
+    const atmosphereGeometry = new THREE.SphereGeometry(earthRadius + 0.12, 36, 36);
     const atmosphereMaterial = new THREE.ShaderMaterial({
       vertexShader: `
         varying vec3 vNormal;
@@ -110,7 +115,7 @@ export default function HeroCanvas3D() {
     earthMasterGroup.add(atmosphereMesh);
 
     // 4. DevSyntix Global Digital Network Rings
-    const networkRingGeo1 = new THREE.TorusGeometry(2.15, 0.015, 16, 120);
+    const networkRingGeo1 = new THREE.TorusGeometry(2.15, 0.015, 12, 96);
     const networkRingMat1 = new THREE.MeshBasicMaterial({
       color: 0x29d8ff,
       transparent: true,
@@ -121,7 +126,7 @@ export default function HeroCanvas3D() {
     ring1.rotation.y = Math.PI / 8;
     earthMasterGroup.add(ring1);
 
-    const networkRingGeo2 = new THREE.TorusGeometry(2.35, 0.012, 16, 120);
+    const networkRingGeo2 = new THREE.TorusGeometry(2.35, 0.012, 12, 96);
     const networkRingMat2 = new THREE.MeshBasicMaterial({
       color: 0xaf52de,
       transparent: true,
@@ -134,7 +139,7 @@ export default function HeroCanvas3D() {
 
     // 5. Global Telemetry Satellites / Digital Beacons
     const satelliteCount = 10;
-    const satelliteGeo = new THREE.SphereGeometry(0.04, 16, 16);
+    const satelliteGeo = new THREE.SphereGeometry(0.04, 12, 12);
     const satelliteMat = new THREE.MeshStandardMaterial({
       color: 0xffffff,
       emissive: 0x29d8ff,
@@ -188,35 +193,31 @@ export default function HeroCanvas3D() {
     scene.add(starSystem);
 
     // 7. Realistic Solar & Deep Space Lighting
-    // Sun key light illuminating one hemisphere realistically
     const sunLight = new THREE.DirectionalLight(0xffffff, 2.8);
     sunLight.position.set(5, 3, 5);
     scene.add(sunLight);
 
-    // Night side deep space rim fill light
     const spaceRimLight = new THREE.DirectionalLight(0x0047ff, 0.85);
     spaceRimLight.position.set(-5, -2, -3);
     scene.add(spaceRimLight);
 
-    // Ambient space lighting
     const ambientLight = new THREE.AmbientLight(0x091428, 0.9);
     scene.add(ambientLight);
 
-    // Cyan atmosphere accent light
     const cyanRimLight = new THREE.PointLight(0x29d8ff, 6, 12);
     cyanRimLight.position.set(3.5, -2, 3);
     scene.add(cyanRimLight);
 
-    // Smooth Mouse Interaction Lerp
+    // Smooth Mouse Interaction Lerp (no getBoundingClientRect calls)
     let targetX = 0;
     let targetY = 0;
     let currentX = 0;
     let currentY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
-      const rect = container.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      if (!isInViewport || !isPageVisible) return;
+      const x = e.clientX / (width || 1) - 0.5;
+      const y = e.clientY / (height || 1) - 0.5;
       targetX = x * 0.9;
       targetY = y * 0.9;
     };
@@ -226,61 +227,113 @@ export default function HeroCanvas3D() {
     // Handle Window Resize
     const handleResize = () => {
       if (!container) return;
-      width = container.clientWidth;
-      height = container.clientHeight;
+      width = container.clientWidth || window.innerWidth;
+      height = container.clientHeight || window.innerHeight;
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
+      if (!isInViewport || prefersReducedMotion) {
+        renderer.render(scene, camera);
+      }
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener("resize", handleResize, { passive: true });
 
-    // Animation Loop
+    // Animation Loop with accumulated delta so pausing offscreen resumes smoothly
     const clock = new THREE.Clock();
+    let elapsedTime = 0;
 
-    const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      const elapsedTime = clock.getElapsedTime();
+    const renderFrame = (delta: number) => {
+      elapsedTime += delta;
 
-      // Smooth interactive mouse follow
       currentX += (targetX - currentX) * 0.04;
       currentY += (targetY - currentY) * 0.04;
 
       earthMasterGroup.rotation.y = currentX * 0.6;
       earthMasterGroup.rotation.x = currentY * 0.4;
 
-      // Continuous Earth planetary rotation on its axial tilt
       earthMesh.rotation.y = elapsedTime * 0.08;
-
-      // Cloud layer independent atmospheric drift
       cloudMesh.rotation.y = elapsedTime * 0.105;
-
-      // Digital Network Rings rotation
       ring1.rotation.z = elapsedTime * 0.15;
       ring2.rotation.z = -elapsedTime * 0.12;
-
-      // Satellites orbital motion
       satelliteGroup.rotation.y = elapsedTime * -0.25;
-
-      // Subtle starfield twinkling
       starSystem.rotation.y = elapsedTime * 0.015;
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        window.cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const animate = () => {
+      if (!isInViewport || !isPageVisible || prefersReducedMotion) {
+        animationFrameId = null;
+        return;
+      }
+      animationFrameId = window.requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.1);
+      renderFrame(delta);
+    };
+
+    const startLoop = () => {
+      if (prefersReducedMotion) {
+        renderFrame(0);
+        return;
+      }
+      if (isInViewport && isPageVisible && animationFrameId === null) {
+        clock.getDelta();
+        animate();
+      }
+    };
+
+    // Pause WebGL completely when Hero scrolls out of view
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          isInViewport = entry.isIntersecting;
+          if (isInViewport && isPageVisible) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        },
+        { threshold: 0.01 }
+      );
+      observer.observe(container);
+    }
+
+    const handleVisibilityChange = () => {
+      isPageVisible = document.visibilityState === "visible";
+      if (isInViewport && isPageVisible) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Render first frame immediately and start loop if visible
+    renderFrame(0);
+    startLoop();
 
     // Cleanup
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      stopLoop();
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);
 
-      if (container && renderer.domElement) {
+      if (container && renderer.domElement && renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
 
-      // Dispose Three.js objects
       earthGeometry.dispose();
       earthMaterial.dispose();
       cloudGeometry.dispose();
