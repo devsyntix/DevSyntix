@@ -218,10 +218,15 @@ export default function Footer() {
               Terms
             </a>
             <span className="text-white/10">&bull;</span>
-            <span className="inline-flex items-center gap-1.5 text-[#29d8ff] font-medium tracking-tight">
+            <a
+              href="https://devsyntix.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[#29d8ff] hover:text-white transition-colors font-medium tracking-tight"
+            >
               <span className="w-1.5 h-1.5 rounded-full bg-[#30d158] shadow-[0_0_6px_#30d158]" />
-              <span>Software Development &bull; SaaS Solutions</span>
-            </span>
+              <span>Build By DevSyntix</span>
+            </a>
           </div>
         </div>
       </m.div>
