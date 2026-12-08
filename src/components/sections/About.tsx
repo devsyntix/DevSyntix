@@ -15,22 +15,22 @@ interface Stat {
 
 const stats: Stat[] = [
   {
-    value: "50+",
-    numericEnd: 50,
-    suffix: "+",
+    value: "12",
+    numericEnd: 12,
+    suffix: "",
     label: "Enterprise Solutions",
     sublabel: "Shipped globally with 100% SLA",
   },
   {
-    value: "25+",
-    numericEnd: 25,
-    suffix: "+",
+    value: "8",
+    numericEnd: 8,
+    suffix: "",
     label: "Partner Clients",
     sublabel: "From seed-stage to Fortune 500",
   },
   {
-    value: "5+",
-    numericEnd: 5,
+    value: "2+",
+    numericEnd: 2,
     suffix: "+",
     label: "Years of Engineering",
     sublabel: "Deep cloud & AI mastery",
