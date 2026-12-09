@@ -132,7 +132,6 @@ export default function About() {
     offset: ["start end", "end start"],
   });
 
-  const bridgeScaleX = useTransform(scrollYProgress, [0, 0.42], [0.25, 1]);
   const glowY = useTransform(scrollYProgress, [0, 1], [-40, 60]);
 
   useEffect(() => {
@@ -157,15 +156,8 @@ export default function About() {
     <section
       id="about"
       ref={sectionRef}
-      className="relative overflow-hidden bg-black py-12 sm:py-24 md:py-32 px-3.5 sm:px-6"
+      className="relative overflow-hidden bg-black pt-14 pb-12 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 px-3.5 sm:px-6"
     >
-      {/* Scroll-linked architectural bridge divider */}
-      <m.div
-        aria-hidden="true"
-        style={prefersReducedMotion ? undefined : { scaleX: bridgeScaleX }}
-        className="mx-auto max-w-5xl h-px mb-10 sm:mb-16 bg-gradient-to-r from-transparent via-[#29d8ff]/45 to-transparent origin-center"
-      />
-
       {/* Parallax ambient background glow */}
       <m.div
         aria-hidden="true"
