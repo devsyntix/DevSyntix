@@ -27,6 +27,23 @@ html {
   overflow-x: clip;
 }
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
 body {
   background-color: #000000;
   color: #f5f5f7;
@@ -41,39 +58,26 @@ body {
   html {
     scroll-behavior: auto;
   }
+
+  .hero-float-card-1,
+  .hero-float-card-2,
+  .hero-float-card-3,
+  .animate-ping,
+  .animate-pulse,
+  .animate-bounce {
+    animation: none !important;
+  }
 }
 
-/* ── Prevent Text Dragging & Accidental Selection ── */
-*,
-*::before,
-*::after {
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  -ms-user-select: none;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-
+/* ── Prevent Image/Link Ghost Dragging While Preserving Readable Text Selection ── */
 img,
 a {
   -webkit-user-drag: none;
   user-drag: none;
 }
 
-/* Re-enable text selection for form inputs and textareas */
-input,
-textarea,
-select,
-[contenteditable="true"] {
-  -webkit-user-select: text;
-  -moz-user-select: text;
-  -ms-user-select: text;
-  user-select: text;
-}
-
-input::selection,
-textarea::selection {
-  background: rgba(41, 216, 255, 0.35);
+::selection {
+  background: rgba(41, 216, 255, 0.3);
   color: #ffffff;
 }
 
@@ -83,15 +87,24 @@ textarea::selection {
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 1px 0 rgba(255, 255, 255, 0.22),
     0 16px 40px -10px rgba(0, 0, 0, 0.7);
 }
 
 .ios-glass-card {
-  background: radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%), rgba(12, 12, 18, 0.84);
+  --spot-x: 50%;
+  --spot-y: 0%;
+  background:
+    radial-gradient(
+      260px circle at var(--spot-x) var(--spot-y),
+      rgba(41, 216, 255, 0.09),
+      transparent 70%
+    ),
+    radial-gradient(120% 120% at 50% 0%, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(12, 12, 18, 0.86);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 2px 0 rgba(255, 255, 255, 0.22),
     inset 0 0 0 1px rgba(255, 255, 255, 0.03),
     0 24px 50px -12px rgba(0, 0, 0, 0.8);
@@ -101,9 +114,9 @@ textarea::selection {
 .ios-glass-card:hover {
   transform: translate3d(0, -4px, 0) scale(1.01);
   border-color: rgba(41, 216, 255, 0.4);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 3px 0 rgba(255, 255, 255, 0.35),
-    0 0 35px -5px rgba(41, 216, 255, 0.3),
+    0 0 35px -5px rgba(41, 216, 255, 0.25),
     0 30px 60px -15px rgba(0, 0, 0, 0.9);
 }
 
@@ -120,10 +133,10 @@ textarea::selection {
   padding: 1.5px;
   background: linear-gradient(
     135deg,
-    rgba(41, 216, 255, 0.8),
-    rgba(175, 82, 222, 0.8),
+    rgba(41, 216, 255, 0.85),
+    rgba(175, 82, 222, 0.85),
     rgba(255, 45, 85, 0.7),
-    rgba(0, 113, 227, 0.8)
+    rgba(0, 113, 227, 0.85)
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -161,13 +174,14 @@ textarea::selection {
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 1.5px 0 rgba(255, 255, 255, 0.3),
     0 20px 45px -10px rgba(0, 0, 0, 0.85);
 }
 
 /* ── iOS Haptic Button Feel ── */
 .ios-btn {
+  cursor: pointer;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background 0.2s ease;
 }
 
@@ -231,4 +245,3 @@ textarea::selection {
 .hero-float-card-3 {
   animation: iosDrift 14s ease-in-out infinite 2s;
 }
-

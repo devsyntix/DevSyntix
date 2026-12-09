@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/SocialIcons";
 import { siteConfig, getWhatsAppUrl } from "@/config/site";
 import { SCROLL_VIEWPORT_TIGHT, getRevealTransition } from "@/lib/motion";
+import { scrollToTarget } from "@/lib/scroll";
 
 const quickLinks = [
   { label: "Home", href: "#home" },
@@ -137,6 +138,10 @@ export default function Footer() {
                   <li key={link.label}>
                     <a
                       href={link.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToTarget(link.href);
+                      }}
                       className="text-xs sm:text-sm text-[#86868b] hover:text-white transition-colors duration-200 tracking-tight"
                     >
                       {link.label}
@@ -156,6 +161,10 @@ export default function Footer() {
                   <li key={service.label}>
                     <a
                       href={service.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollToTarget(service.href);
+                      }}
                       className="text-xs sm:text-sm text-[#86868b] hover:text-white transition-colors duration-200 block truncate tracking-tight"
                     >
                       {service.label}

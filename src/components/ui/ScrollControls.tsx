@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { ArrowUp, ChevronDown } from "lucide-react";
-import { subscribeScroll } from "@/lib/scroll";
+import { scrollToTarget, subscribeScroll } from "@/lib/scroll";
 
 const RADIUS = 18;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -29,14 +29,14 @@ export default function ScrollControls() {
 
   const handleClick = useCallback(() => {
     if (scrolledDown) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      scrollToTarget(0);
     } else {
       const target =
         document.getElementById("services") || document.getElementById("about");
       if (target) {
-        target.scrollIntoView({ behavior: "smooth" });
+        scrollToTarget(target);
       } else {
-        window.scrollBy({ top: window.innerHeight * 0.85, behavior: "smooth" });
+        scrollToTarget(window.scrollY + window.innerHeight * 0.85);
       }
     }
   }, [scrolledDown]);

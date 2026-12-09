@@ -1,4 +1,19 @@
 export const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
+export const EXPO_OUT = [0.19, 1, 0.22, 1] as const;
+
+export const SPRING_SNAPPY = {
+  type: "spring",
+  stiffness: 420,
+  damping: 34,
+  mass: 0.8,
+} as const;
+
+export const SPRING_GENTLE = {
+  type: "spring",
+  stiffness: 240,
+  damping: 28,
+  mass: 0.9,
+} as const;
 
 export const SCROLL_VIEWPORT = {
   once: true,

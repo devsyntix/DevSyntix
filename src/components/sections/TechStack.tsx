@@ -1,10 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, m } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import SectionHeading from "@/components/ui/SectionHeading";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 import { TechIcon } from "@/components/ui/TechIcons";
-import { APPLE_EASE, SCROLL_VIEWPORT, getRevealTransition } from "@/lib/motion";
+import {
+  APPLE_EASE,
+  SCROLL_VIEWPORT,
+  SPRING_SNAPPY,
+  getRevealTransition,
+} from "@/lib/motion";
 
 interface TechItem {
   name: string;
@@ -60,9 +66,13 @@ const techStack: TechCategory[] = [
 export default function TechStack() {
   const [activeTab, setActiveTab] = useState(0);
   const [cardsInView, setCardsInView] = useState(false);
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   return (
-    <section id="technologies" className="relative overflow-hidden bg-black px-3.5 sm:px-6 py-10 sm:py-20 md:py-32">
+    <section
+      id="technologies"
+      className="relative overflow-hidden bg-black px-3.5 sm:px-6 py-12 sm:py-24 md:py-32"
+    >
       {/* Ambient background glow */}
       <div
         aria-hidden="true"
@@ -80,37 +90,49 @@ export default function TechStack() {
           subtitle="Battle-tested frameworks, cloud infrastructure, and modern toolchains powering custom software development and scalable SaaS applications."
         />
 
-        {/* iOS 27 Segmented Control Tab Switcher */}
+        {/* iOS 27 Segmented Control Tab Switcher with shared layoutId */}
         <m.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={SCROLL_VIEWPORT}
           transition={getRevealTransition(0.06, 0.5)}
-          className="mt-6 sm:mt-12 lg:mt-16 flex justify-center"
+          className="mt-7 sm:mt-12 lg:mt-16 flex justify-center"
         >
-          <div className="inline-flex p-1 sm:p-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] max-w-full overflow-x-auto">
+          <div
+            role="tablist"
+            aria-label="Technology stack categories"
+            className="inline-flex p-1 sm:p-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] max-w-full overflow-x-auto"
+          >
             {techStack.map((category, index) => {
               const isActive = activeTab === index;
               return (
                 <button
                   key={category.label}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => setActiveTab(index)}
-                  className={`ios-btn px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold tracking-tight transition-all duration-300 ${
-                    isActive
-                      ? "text-white bg-white/[0.14] shadow-[0_4px_16px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.3)] border border-white/20"
-                      : "text-white/60 hover:text-white"
+                  className={`ios-btn relative px-3 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-semibold tracking-tight transition-colors duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29d8ff]/70 ${
+                    isActive ? "text-white" : "text-white/60 hover:text-white"
                   }`}
                 >
-                  {category.label}
+                  {isActive && (
+                    <m.span
+                      layoutId="techTabPill"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-full bg-white/[0.14] shadow-[0_4px_16px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.3)] border border-white/20"
+                    />
+                  )}
+                  <span className="relative z-10">{category.label}</span>
                 </button>
               );
             })}
           </div>
         </m.div>
 
-        {/* Active Category Squircles - 2 Columns on Mobile */}
+        {/* Active Category Squircles */}
         <m.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           onViewportEnter={() => setCardsInView(true)}
           viewport={SCROLL_VIEWPORT}
@@ -120,37 +142,48 @@ export default function TechStack() {
           <AnimatePresence mode="wait">
             <m.div
               key={activeTab}
-              initial={{ opacity: 0, y: 12 }}
-              animate={cardsInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.24, ease: APPLE_EASE }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={
+                cardsInView || prefersReducedMotion
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 10 }
+              }
+              exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.22, ease: APPLE_EASE }}
               className="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-5"
             >
               {techStack[activeTab].items.map((tech, index) => (
                 <m.div
                   key={tech.name}
-                  initial={{ opacity: 0, y: 18, scale: 0.97 }}
+                  initial={
+                    prefersReducedMotion
+                      ? false
+                      : { opacity: 0, y: 18, scale: 0.97 }
+                  }
                   animate={
-                    cardsInView
+                    cardsInView || prefersReducedMotion
                       ? { opacity: 1, y: 0, scale: 1 }
                       : { opacity: 0, y: 18, scale: 0.97 }
                   }
                   transition={getRevealTransition(index * 0.05, 0.45)}
                   className="h-full"
                 >
-                  <div className="ios-glass-card h-full p-3 sm:p-6 rounded-xl sm:rounded-[24px] relative overflow-hidden group flex flex-col justify-between">
+                  <SpotlightCard className="h-full p-3.5 sm:p-6 rounded-xl sm:rounded-[24px] relative overflow-hidden group flex flex-col justify-between">
                     {/* Top specular highlight */}
                     <div className="pointer-events-none absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent" />
 
                     <div className="flex items-start justify-between">
-                      <div className="flex items-center gap-2 sm:gap-3.5">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5">
                         <div
                           className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-white/[0.06] border border-white/12 flex items-center justify-center p-1.5 sm:p-2.5 transition-all duration-300 group-hover:scale-110 group-hover:bg-white/[0.09] group-hover:border-white/25 shadow-[0_4px_12px_rgba(0,0,0,0.5)] flex-shrink-0"
                           style={{
                             boxShadow: `0 0 20px ${tech.color}18`,
                           }}
                         >
-                          <TechIcon name={tech.name} className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300" />
+                          <TechIcon
+                            name={tech.name}
+                            className="w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-300"
+                          />
                         </div>
                         <span className="text-xs sm:text-base font-semibold tracking-tight text-white group-hover:text-[#29d8ff] transition-colors leading-tight">
                           {tech.name}
@@ -158,11 +191,13 @@ export default function TechStack() {
                       </div>
                     </div>
 
-                    <div className="mt-2.5 sm:mt-5 pt-2 sm:pt-3 border-t border-white/[0.06] flex items-center justify-between text-[10px] sm:text-xs text-[#86868b]">
+                    <div className="mt-3 sm:mt-5 pt-2 sm:pt-3 border-t border-white/[0.06] flex items-center justify-between text-[10px] sm:text-xs text-[#9898a2]">
                       <span className="truncate pr-1">{tech.tag}</span>
-                      <span className="font-mono text-[9px] sm:text-[10px] text-white/40 flex-shrink-0">Verified</span>
+                      <span className="font-mono text-[9px] sm:text-[10px] text-white/45 flex-shrink-0">
+                        Verified
+                      </span>
                     </div>
-                  </div>
+                  </SpotlightCard>
                 </m.div>
               ))}
             </m.div>
@@ -171,25 +206,45 @@ export default function TechStack() {
 
         {/* Global Stack Ecosystem Pills */}
         <m.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={SCROLL_VIEWPORT}
           transition={getRevealTransition(0.12, 0.55)}
           className="mt-8 sm:mt-16 pt-6 sm:pt-12 border-t border-white/[0.08] text-center"
         >
-          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-[#86868b] block mb-3 sm:mb-6">
+          <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-widest text-[#9898a2] block mb-3 sm:mb-6">
             Supported Enterprise Ecosystem
           </span>
           <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2.5 max-w-4xl mx-auto">
             {[
-              "React", "Next.js", "TypeScript", ".NET", "Python", "Node.js",
-              "PostgreSQL", "SQL Server", "MongoDB", "AWS", "Azure", "Docker", "CI/CD"
+              "React",
+              "Next.js",
+              "TypeScript",
+              ".NET",
+              "Python",
+              "Node.js",
+              "PostgreSQL",
+              "SQL Server",
+              "MongoDB",
+              "AWS",
+              "Azure",
+              "Docker",
+              "CI/CD",
             ].map((tech) => (
               <span
                 key={tech}
-                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium text-white/80 bg-white/[0.04] border border-white/10 hover:border-white/25 transition-colors"
+                className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium text-white/85 bg-white/[0.04] border border-white/10 hover:border-white/25 transition-colors"
               >
-                <TechIcon name={tech === ".NET" ? ".NET Core" : tech === "CI/CD" ? "CI/CD Pipelines" : tech} className="w-3.5 h-3.5" />
+                <TechIcon
+                  name={
+                    tech === ".NET"
+                      ? ".NET Core"
+                      : tech === "CI/CD"
+                      ? "CI/CD Pipelines"
+                      : tech
+                  }
+                  className="w-3.5 h-3.5"
+                />
                 <span>{tech}</span>
               </span>
             ))}

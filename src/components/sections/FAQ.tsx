@@ -6,6 +6,7 @@ import { Plus, ArrowRight } from "lucide-react";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { siteConfig } from "@/config/site";
 import { SCROLL_VIEWPORT, getRevealTransition } from "@/lib/motion";
+import { scrollToTarget } from "@/lib/scroll";
 
 export default function FAQ() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -143,7 +144,7 @@ export default function FAQ() {
               href="#contact"
               onClick={(e) => {
                 e.preventDefault();
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+                scrollToTarget("#contact");
               }}
               className="apple-intelligence-glow ios-btn inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full font-semibold text-xs sm:text-sm tracking-tight text-white bg-gradient-to-r from-[#0071e3] via-[#5856d6] to-[#af52de] shadow-[0_10px_35px_rgba(41,216,255,0.3)] hover:opacity-95 transition-all"
             >

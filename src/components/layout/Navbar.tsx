@@ -2,9 +2,13 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
+import { m } from "motion/react";
 import BrandLogo from "@/components/ui/BrandLogo";
+import { SPRING_SNAPPY } from "@/lib/motion";
 import {
   getDocumentTop,
+  scrollToTarget,
+  setSmoothScrollLocked,
   subscribeLayoutResize,
   subscribeScroll,
 } from "@/lib/scroll";
@@ -106,22 +110,21 @@ export default function Navbar() {
     (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
       e.preventDefault();
       setMobileMenuOpen(false);
-      const targetId = href.replace("#", "");
-      const element = document.getElementById(targetId);
-      if (element) {
-        element.scrollIntoView({ behavior: "smooth" });
-      }
+      setSmoothScrollLocked(false);
+      scrollToTarget(href);
     },
     []
   );
 
   useEffect(() => {
+    setSmoothScrollLocked(mobileMenuOpen);
     if (mobileMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
     }
     return () => {
+      setSmoothScrollLocked(false);
       document.body.style.overflow = "";
     };
   }, [mobileMenuOpen]);
@@ -162,13 +165,20 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`relative px-4 py-1.5 text-[13px] font-medium tracking-tight rounded-full transition-[color,background-color,box-shadow] duration-200 ${
+                  className={`relative px-4 py-1.5 text-[13px] tracking-tight rounded-full transition-colors duration-200 ${
                     isActive
-                      ? "text-white bg-white/[0.14] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_2px_8px_rgba(0,0,0,0.4)] font-semibold"
-                      : "text-white/60 hover:text-white hover:bg-white/[0.06]"
+                      ? "text-white font-semibold"
+                      : "font-medium text-white/60 hover:text-white hover:bg-white/[0.06]"
                   }`}
                 >
-                  {link.label}
+                  {isActive && (
+                    <m.span
+                      layoutId="navActivePill"
+                      transition={SPRING_SNAPPY}
+                      className="absolute inset-0 rounded-full bg-white/[0.14] shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_2px_8px_rgba(0,0,0,0.4)] -z-10"
+                    />
+                  )}
+                  <span className="relative z-10">{link.label}</span>
                 </a>
               );
             })}

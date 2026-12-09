@@ -136,13 +136,19 @@ export default function RootLayout({
           '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "SF Pro", var(--font-inter), system-ui, sans-serif',
       }}
     >
-      <body className="min-h-screen bg-black text-[#f5f5f7] antialiased select-none flex flex-col font-sans">
+      <body className="min-h-screen bg-black text-[#f5f5f7] antialiased flex flex-col font-sans">
         <MotionProvider>
           <ScrollProgress />
           <JsonLd />
           <SmoothScroll>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-full focus:bg-black focus:text-white focus:border focus:border-[#29d8ff] focus:text-xs focus:font-semibold"
+            >
+              Skip to main content
+            </a>
             <Navbar />
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">{children}</main>
             <Footer />
           </SmoothScroll>
           <ScrollControls />
