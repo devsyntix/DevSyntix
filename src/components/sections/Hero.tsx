@@ -169,7 +169,7 @@ export default function Hero() {
     <section
       ref={heroRef}
       id="home"
-      className="relative min-h-[100dvh] flex flex-col justify-between overflow-x-clip bg-[#02050b] pt-20 pb-8 sm:pt-22 sm:pb-9 px-4 sm:px-6"
+      className="relative min-h-[100dvh] flex flex-col justify-between overflow-x-clip bg-[#02050b] pt-24 pb-8 sm:pt-26 sm:pb-9 px-4 sm:px-6"
     >
       {/* ── Deep Midnight Atmosphere + Subtle Holographic Ambient Lighting ── */}
       <div
@@ -233,33 +233,33 @@ export default function Hero() {
             </m.div>
 
             {/* Hero Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.1rem] font-bold tracking-[-0.04em] text-white leading-[1.06]">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl xl:text-[4.1rem] font-bold tracking-[-0.04em] text-white leading-[1.14]">
               <span className="sr-only">
                 DevSyntix — Custom Software Development, AI Systems, Mobile Apps
                 &amp; Scalable SaaS Solutions.{" "}
               </span>
 
-              <span className="block overflow-hidden pb-1">
+              <span className="block overflow-hidden pt-[0.14em] -mt-[0.14em] pb-[0.24em] -mb-[0.24em]">
                 <m.span
                   className="block"
                   initial={
-                    prefersReducedMotion ? false : { y: "106%", opacity: 0 }
+                    prefersReducedMotion ? false : { y: "125%", opacity: 0 }
                   }
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.7, delay: 0.06, ease: EXPO_OUT }}
                 >
                   Building{" "}
-                  <span className="bg-gradient-to-r from-white via-[#e0f2fe] to-[#94a3b8] bg-clip-text text-transparent">
+                  <span className="inline-block pt-[0.08em] -mt-[0.08em] pb-[0.14em] -mb-[0.14em] bg-gradient-to-r from-white via-[#e0f2fe] to-[#94a3b8] bg-clip-text text-transparent">
                     Digital
                   </span>
                 </m.span>
               </span>
 
-              <span className="block overflow-hidden pb-1">
+              <span className="block overflow-hidden pt-[0.14em] -mt-[0.14em] pb-[0.24em] -mb-[0.24em]">
                 <m.span
                   className="block"
                   initial={
-                    prefersReducedMotion ? false : { y: "106%", opacity: 0 }
+                    prefersReducedMotion ? false : { y: "125%", opacity: 0 }
                   }
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.7, delay: 0.14, ease: EXPO_OUT }}
@@ -268,17 +268,17 @@ export default function Hero() {
                 </m.span>
               </span>
 
-              <span className="block overflow-hidden pb-1.5">
+              <span className="block overflow-hidden pt-[0.14em] -mt-[0.14em] pb-[0.24em] -mb-[0.24em]">
                 <m.span
                   className="block"
                   initial={
-                    prefersReducedMotion ? false : { y: "106%", opacity: 0 }
+                    prefersReducedMotion ? false : { y: "125%", opacity: 0 }
                   }
                   animate={{ y: "0%", opacity: 1 }}
                   transition={{ duration: 0.72, delay: 0.22, ease: EXPO_OUT }}
                 >
                   Engineering{" "}
-                  <span className="bg-gradient-to-r from-[#67e8f9] via-[#29d8ff] to-[#60a5fa] bg-clip-text text-transparent">
+                  <span className="inline-block pt-[0.08em] -mt-[0.08em] pb-[0.14em] -mb-[0.14em] bg-gradient-to-r from-[#67e8f9] via-[#29d8ff] to-[#60a5fa] bg-clip-text text-transparent">
                     Tomorrow.
                   </span>
                 </m.span>

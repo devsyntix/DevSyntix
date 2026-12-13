@@ -6,7 +6,6 @@ import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import MotionProvider from "@/components/ui/MotionProvider";
 import JsonLd from "@/components/seo/JsonLd";
-import ScrollProgress from "@/components/ui/ScrollProgress";
 import ScrollControls from "@/components/ui/ScrollControls";
 import FloatingWhatsApp from "@/components/ui/FloatingWhatsApp";
 
@@ -138,7 +137,6 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-black text-[#f5f5f7] antialiased flex flex-col font-sans">
         <MotionProvider>
-          <ScrollProgress />
           <JsonLd />
           <SmoothScroll>
             <a
