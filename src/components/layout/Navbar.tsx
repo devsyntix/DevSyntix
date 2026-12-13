@@ -39,11 +39,9 @@ interface SectionOffset {
 }
 
 export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
 
-  const scrolledRef = useRef(false);
   const activeSectionRef = useRef("home");
   const sectionOffsetsRef = useRef<SectionOffset[]>([]);
 
@@ -66,12 +64,6 @@ export default function Navbar() {
     });
 
     const unsubScroll = subscribeScroll(({ scrollY }) => {
-      const nextScrolled = scrollY > 25;
-      if (nextScrolled !== scrolledRef.current) {
-        scrolledRef.current = nextScrolled;
-        setScrolled(nextScrolled);
-      }
-
       let current = "home";
       const offsets = sectionOffsetsRef.current;
       for (let i = 0; i < offsets.length; i++) {
@@ -115,19 +107,13 @@ export default function Navbar() {
     };
   }, [mobileMenuOpen]);
 
-  const isCompact = scrolled && !mobileMenuOpen;
-
   return (
     <>
-      {/* ── iOS 27 Floating Dynamic Island Bar (Expands at top, shrinks width on scroll) ── */}
+      {/* ── iOS 27 Floating Dynamic Island Bar (Locked to compact island size) ── */}
       <header className="fixed top-0 left-0 right-0 z-50 flex justify-center px-4 sm:px-6 pt-4 sm:pt-5 pointer-events-none">
         <nav
           aria-label="Primary navigation"
-          className={`pointer-events-auto flex items-center justify-between py-2.5 sm:py-3 rounded-full transition-[width,max-width,padding,gap,background-color,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
-            isCompact
-              ? "w-[88%] sm:w-[86%] lg:w-full max-w-[53rem] gap-2 sm:gap-3 px-3.5 sm:px-5 ios-island shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1.5px_rgba(255,255,255,0.3)] border border-white/20"
-              : "w-full max-w-5xl gap-3 sm:gap-6 px-4 sm:px-6 bg-black/45 backdrop-blur-md border border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)]"
-          }`}
+          className="pointer-events-auto flex items-center justify-between py-2.5 sm:py-3 rounded-full w-[88%] sm:w-[86%] lg:w-full max-w-[53rem] gap-2 sm:gap-3 px-3.5 sm:px-5 ios-island shadow-[0_20px_50px_rgba(0,0,0,0.85),inset_0_1px_1.5px_rgba(255,255,255,0.3)] border border-white/20"
         >
           {/* DevSyntix Brand Mark */}
           <a
@@ -148,9 +134,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={(e) => handleNavClick(e, link.href)}
-                  className={`relative whitespace-nowrap py-1.5 text-xs xl:text-[13px] tracking-tight rounded-full transition-[padding,color,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29d8ff] ${
-                    isCompact ? "px-2.5 xl:px-3" : "px-3 xl:px-3.5"
-                  } ${
+                  className={`relative whitespace-nowrap px-2.5 xl:px-3 py-1.5 text-xs xl:text-[13px] tracking-tight rounded-full transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29d8ff] ${
                     isActive
                       ? "text-white font-semibold"
                       : "font-medium text-white/60 hover:text-white hover:bg-white/[0.06]"
@@ -174,9 +158,7 @@ export default function Navbar() {
             <a
               href="#contact"
               onClick={(e) => handleNavClick(e, "#contact")}
-              className={`hidden sm:inline-flex apple-intelligence-glow ios-btn group relative items-center gap-2 py-2 text-xs font-semibold tracking-tight text-white rounded-full bg-white/[0.08] border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_20px_rgba(41,216,255,0.25)] hover:bg-white/[0.14] transition-[padding,background-color,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29d8ff] ${
-                isCompact ? "px-4" : "px-4 lg:px-5"
-              }`}
+              className="hidden sm:inline-flex apple-intelligence-glow ios-btn group relative items-center gap-2 px-4 py-2 text-xs font-semibold tracking-tight text-white rounded-full bg-white/[0.08] border border-white/20 shadow-[inset_0_1px_1px_rgba(255,255,255,0.3),0_4px_20px_rgba(41,216,255,0.25)] hover:bg-white/[0.14] transition-[background-color,transform] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#29d8ff]"
             >
               <span>Let&apos;s Talk</span>
               <ArrowUpRight
